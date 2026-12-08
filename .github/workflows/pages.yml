@@ -23,9 +23,10 @@ jobs:
       - run: node test-progress.cjs
       - run: node test-i18n.cjs
       - run: bash scripts/build-pages.sh
-      - run: npm install --no-save --no-package-lock playwright@1.51.1
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-save --no-package-lock playwright@1.51.1 axe-core@4.10.3
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: node test-browser.cjs
+      - run: node test-accessibility.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
