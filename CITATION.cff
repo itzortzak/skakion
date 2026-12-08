@@ -5,6 +5,8 @@ title: "SKAKION — ΣΚΑΚΙΟΝ: Educational Chess"
 authors:
   - family-names: Tzortzakakis
     given-names: Ioannis K.
+  - family-names: Ioannidis
+    given-names: N.
 version: 1.0.0
 repository-code: "https://github.com/itzortzak/skakion"
 abstract: "A bilingual Greek–English educational chess web application with guided and unassisted play, 22 interactive lessons, 300 composed puzzles, local progress tracking, and offline PWA support."
