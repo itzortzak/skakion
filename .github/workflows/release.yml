@@ -30,6 +30,12 @@ jobs:
           done
           grep -Fxq "version: $v" CITATION.cff
           echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Require published release candidate before stable release
+        if: steps.version.outputs.version == '1.0.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v1.0.0-rc.1 --json isPrerelease --jq .isPrerelease)" = true
       - run: node test.cjs
       - run: node test-stockfish.cjs
       - run: node test-academy.cjs
