@@ -15,9 +15,9 @@ let treeNodes=0;
 function referenceTree(s,c,tree,attacker,label){
  treeNodes++;
  const keys=Object.keys(tree),moves=c.moves({verbose:true}),mk=m=>m.from+m.to+(m.promotion||'');
- assert.deepEqual(legal(s).map(key).sort(),moves.map(mk).sort(),label);
+ assert.deepEqual(legal(s).map(key).sort(),Array.from(moves,mk).sort(),label);
  if(!keys.length){assert.ok(c.isCheckmate()&&s.t!==attacker,label+' terminal mate');return;}
- if(s.t!==attacker)assert.deepEqual(keys.slice().sort(),moves.map(mk).sort(),label+' all defences');
+ if(s.t!==attacker)assert.deepEqual(keys.slice().sort(),Array.from(moves,mk).sort(),label+' all defences');
  for(const k of keys){assert.ok(moves.some(m=>mk(m)===k),label+' '+k);const m=legal(s).find(x=>key(x)===k);c.move({from:k.slice(0,2),to:k.slice(2,4),promotion:k[4]});referenceTree(apply(s,m),c,tree[k],attacker,label+' '+k);c.undo();}
 }
 for(const p of PUZZLES){const s=parseFen(p.fen),c=new Chess(p.fen);compare(s,c,p.id,true);for(const k of p.solutions)assert.ok(c.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')===k),p.id+' '+k);if(p.kind==='mate')referenceTree(s,c,p.tree,s.t,p.id);}
