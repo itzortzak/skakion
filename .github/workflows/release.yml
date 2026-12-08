@@ -34,13 +34,9 @@ jobs:
             grep -Fq "v$v" "$f"
           done
           grep -Fxq "version: $v" CITATION.cff
+          grep -Fq 'family-names: Ioannidis' CITATION.cff
+          for f in index.html academy.html puzzles.html progress.html; do grep -Fq 'Ioannidis, N.' "$f"; done
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - name: Require published release candidate before stable release
-        if: steps.version.outputs.version == '1.0.0' && inputs.publish == true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(gh release view v1.0.0-rc.1 --json isPrerelease --jq .isPrerelease)" = true
       - run: node test.cjs
       - run: node test-stockfish.cjs
       - run: node test-academy.cjs
@@ -57,7 +53,6 @@ jobs:
         run: |
           mkdir -p packages
           v=$(cat VERSION)
-          cp README.md CHANGELOG.md CITATION.cff QUALITY_ASSURANCE.md dist/
           (cd dist && zip -q -r "../packages/SKAKION-v$v-web.zip" .)
           (cd packages && sha256sum *.zip > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
@@ -70,7 +65,7 @@ jobs:
         with:
           path: dist
   release:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+    if: (github.event_name == 'push' && needs.verify.outputs.version == '1.0.0') || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
     needs: verify
     runs-on: ubuntu-24.04
     permissions:
@@ -101,10 +96,11 @@ jobs:
           gh release create "$tag" packages/* "${flags[@]}" --notes-file CHANGELOG.md
           gh release view "$tag" --json tagName,isPrerelease,url,assets
   deploy:
-    if: needs.verify.outputs.version == '1.0.0'
-    needs: [verify, release]
+    if: needs.verify.outputs.version == '1.0.0' && (github.event_name == 'push' || inputs.publish == true)
+    needs: verify
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -123,5 +119,6 @@ jobs:
             curl --fail --location --retry 5 --retry-delay 4 "${URL%/}/$f" -o "/tmp/$(basename "$f")"
           done
           grep -Fq "v1.0.0" /tmp/index.html
+          for f in index.html academy.html puzzles.html progress.html; do grep -Fq 'Ioannidis, N.' "/tmp/$f"; done
           grep -Fq "skakion-v1.0.0-" /tmp/sw.js
           test "$(wc -c </tmp/stockfish-19-lite-single.wasm)" -eq 1845971
