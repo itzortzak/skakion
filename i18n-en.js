@@ -350,5 +350,6 @@ const UI_TRANSLATIONS={
 "Δήλωσε τη νόμιμη κίνηση που θα οδηγούσε σε τρίτη επανάληψη ή στον κανόνα των 50 κινήσεων. Η κίνηση δεν εκτελείται.": "Enter the legal move that would lead to a third repetition or fulfil the 50-move rule. The move is not played.",
 "Κίνηση σε μορφή UCI (π.χ. f6g8)": "Move in UCI notation (e.g. f6g8)",
 "Η δηλωμένη κίνηση δεν θεμελιώνει δικαίωμα ισοπαλίας.": "The announced move does not establish a valid draw claim.",
-"προαναγγελθείσα κίνηση: ": "announced move: "
+"προαναγγελθείσα κίνηση: ": "announced move: ",
+  "Εκπαιδευτικό web app": "Educational web app"
 };
