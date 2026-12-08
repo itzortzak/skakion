@@ -13,6 +13,20 @@ function san(s,m){const[f,t,promo,flag]=m,p=s.b[f].toUpperCase(),capture=s.b[t]!
 const positionKey=s=>s.b.join('')+':'+s.t+':'+s.c+':'+(s.ep>=0&&legal(s).some(m=>m[3]==='ep')?s.ep:-1);
 function insufficient(s){const pieces=[];for(let i=0;i<128;i++)if(on(i)&&s.b[i]!=='.'&&s.b[i].toLowerCase()!=='k')pieces.push([s.b[i].toLowerCase(),((i>>4)+(i&7))%2]);return pieces.length===0||(pieces.length===1&&['b','n'].includes(pieces[0][0]))||(pieces.every(p=>p[0]==='b')&&new Set(pieces.map(p=>p[1])).size===1);}
 function gameStatus(h){const s=h.at(-1),moves=legal(s),check=checked(s),k=positionKey(s),repeats=h.filter(p=>positionKey(p)===k).length;if(!moves.length)return{done:true,text:check?'Ματ — νίκη '+(s.t===1?'των μαύρων':'των λευκών')+'.':'Ισοπαλία — πατ.'};if(insufficient(s))return{done:true,text:'Ισοπαλία — ανεπαρκές υλικό.'};if(s.half>=150||repeats>=5)return{done:true,text:'Ισοπαλία — '+(s.half>=150?'κανόνας 75 κινήσεων.':'πενταπλή επανάληψη.')};return{done:false,text:(s.t===1?'Παίζουν τα λευκά':'Παίζουν τα μαύρα')+(check?' · Σαχ!':''),claim:repeats>=3?'τριπλή επανάληψη':s.half>=100?'κανόνας 50 κινήσεων':''};}
+
+/* FIDE 9.2.1.1 and 9.3.1: claim before an explicitly indicated legal move.
+   The indicated move is not played when the claim is accepted. */
+function intendedDrawReason(h,k){
+ const s=h.at(-1);if(gameStatus(h).done)return '';
+ const m=legal(s).find(x=>key(x)===k);if(!m)return '';
+ const next=apply(s,m),pk=positionKey(next);
+ if(h.filter(p=>positionKey(p)===pk).length>=2)return 'τριπλή επανάληψη';
+ if(next.half>=100)return 'κανόνας 50 κινήσεων';
+ return '';
+}
+function intendedDrawText(h,k){
+ const reason=intendedDrawReason(h,k);return reason?'Ισοπαλία — '+reason+' (προαναγγελθείσα κίνηση: '+k+').':'';
+}
 const value={p:100,n:320,b:330,r:500,q:900,k:0};
 function evaluate(s){let score=0;for(let i=0;i<128;i++)if(on(i)&&s.b[i]!=='.'){const p=s.b[i].toLowerCase();score+=side(s.b[i])*(value[p]+(p==='k'?0:4*(7-Math.abs(3.5-(i&7))-Math.abs(3.5-(i>>4)))));}return score;}
 function computerMove(s){const moves=legal(s);let best=null,bestScore=-Infinity;for(const m of moves){const n=apply(s,m),replies=legal(n);let score;if(!replies.length)score=checked(n)?100000:0;else if(insufficient(n))score=0;else{score=Infinity;for(const r of replies){const end=apply(n,r);let v=evaluate(end)*s.t;if(!legal(end).length)v=checked(end)?-100000:0;else if(insufficient(end))v=0;score=Math.min(score,v);}}if(score>bestScore){bestScore=score;best=m;}}return best;}
