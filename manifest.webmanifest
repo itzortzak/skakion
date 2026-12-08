@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "SKAKION — Educational Chess",
+  "short_name": "SKAKION",
+  "description": "Chess, interactive lessons and puzzles / Σκάκι, διαδραστικά μαθήματα και γρίφοι",
+  "lang": "el",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5ee",
+  "theme_color": "#183b34",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
