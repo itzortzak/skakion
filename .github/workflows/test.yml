@@ -12,6 +12,7 @@ jobs:
           node-version: '22'
       - run: node test.cjs
       - run: node test-stockfish.cjs
+      - run: node test-academy.cjs
       - run: bash scripts/build-pages.sh
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
