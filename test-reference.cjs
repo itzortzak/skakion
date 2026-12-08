@@ -11,7 +11,16 @@ function compare(s,c,label,allSAN=false){
  return ours;
 }
 for(const l of LESSONS){const f=l.fen==='start'?START:l.fen;let s=parseFen(f),c=new Chess(f);compare(s,c,l.id,true);for(const [k] of l.line||[]){const m=legal(s).find(m=>key(m)===k);assert.ok(m,l.id);c.move({from:k.slice(0,2),to:k.slice(2,4),promotion:k[4]});s=apply(s,m);compare(s,c,l.id+' '+k,true);}}
-for(const p of PUZZLES){const s=parseFen(p.fen),c=new Chess(p.fen);compare(s,c,p.id,true);for(const k of p.solutions)assert.ok(c.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')===k),p.id+' '+k);}
+let treeNodes=0;
+function referenceTree(s,c,tree,attacker,label){
+ treeNodes++;
+ const keys=Object.keys(tree),moves=c.moves({verbose:true}),mk=m=>m.from+m.to+(m.promotion||'');
+ assert.deepEqual(legal(s).map(key).sort(),moves.map(mk).sort(),label);
+ if(!keys.length){assert.ok(c.isCheckmate()&&s.t!==attacker,label+' terminal mate');return;}
+ if(s.t!==attacker)assert.deepEqual(keys.slice().sort(),moves.map(mk).sort(),label+' all defences');
+ for(const k of keys){assert.ok(moves.some(m=>mk(m)===k),label+' '+k);const m=legal(s).find(x=>key(x)===k);c.move({from:k.slice(0,2),to:k.slice(2,4),promotion:k[4]});referenceTree(apply(s,m),c,tree[k],attacker,label+' '+k);c.undo();}
+}
+for(const p of PUZZLES){const s=parseFen(p.fen),c=new Chess(p.fen);compare(s,c,p.id,true);for(const k of p.solutions)assert.ok(c.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')===k),p.id+' '+k);if(p.kind==='mate')referenceTree(s,c,p.tree,s.t,p.id);}
 for(let i=0;i<64;i++){let s=parseFen(START),c=new Chess();for(let ply=0;ply<100;ply++){const moves=compare(s,c,'game '+i+' ply '+ply);if(!moves.length||c.isInsufficientMaterial())break;const m=moves[random(moves.length)],k=key(m);const expected=san(s,m),actual=c.move({from:k.slice(0,2),to:k.slice(2,4),promotion:k[4]});assert.equal(actual.san,expected);s=apply(s,m);}}
-console.log('PASS independent chess.js: '+positions+' positions, '+movesChecked+' legal-move comparisons, SAN, 22 lessons and 300 puzzles');
+console.log('PASS independent chess.js: '+positions+' positions, '+movesChecked+' legal-move comparisons, SAN, 22 lessons and 300 puzzles, '+treeNodes+' forced-mate tree nodes');
 `,{assert,console,Chess});
