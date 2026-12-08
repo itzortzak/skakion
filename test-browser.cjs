@@ -24,7 +24,48 @@ try{
   await page.locator('#undo').click();
   await page.waitForTimeout(1800);
   assert.ok((await page.locator('#history').textContent()).includes('Δεν έχουν γίνει κινήσεις'));
+  await page.getByRole('link',{name:'Ακαδημία Σκακιού'}).click();
+  assert.ok(page.url().endsWith('/academy.html'));
+  assert.equal(await page.locator('.square').count(),64);
+  assert.equal(await page.locator('#lesson optgroup').count(),8);
+  assert.equal(await page.locator('#lesson option').count(),22);
+  await click('d3');assert.ok((await page.locator('#feedback').textContent()).includes('Δοκίμασε'));
+  await page.locator('#hint').click();assert.ok(await page.locator('[data-square="d4"]').evaluate(el=>el.classList.contains('selected')));
+  await click('d4');await click('h1');await click('a8');
+  assert.equal(await page.locator('#progress').getAttribute('value'),'1');
+  await page.locator('#next').click();await click('e2');
+  assert.equal(await page.locator('.target').count(),2);
+  await page.locator('#assistance').uncheck();
+  assert.equal(await page.locator('.target,.capture').count(),0);
+  await click('e3');assert.ok((await page.locator('#feedback').textContent()).includes('νόμιμη'));
+  await click('e4');assert.ok((await page.locator('#feedback').textContent()).includes('Ολοκλήρωσες'));
+  assert.equal(await page.locator('#progress').getAttribute('value'),'2');
+  await page.locator('#restart').click();
+  assert.equal(await page.locator('#progress').getAttribute('value'),'2');
+  await page.locator('#lesson').selectOption({label:'Μικρό ροκέ'});await click('e1');await click('g1');
+  assert.equal(await page.locator('[data-square="f1"] .piece').textContent(),'♜');
+  await page.locator('#lesson').selectOption({label:'En passant'});await click('e5');await click('d6');
+  assert.equal(await page.locator('[data-square="d5"] .piece').textContent(),'');
+  await page.locator('#lesson').selectOption({label:'Προαγωγή'});await click('a7');await click('a8');
+  await page.getByRole('button',{name:'Ίππος',exact:true}).click();
+  assert.ok((await page.locator('#feedback').textContent()).includes('νόμιμη'));
+  await click('a8');await page.getByRole('button',{name:'Βασίλισσα',exact:true}).click();
+  assert.equal(await page.locator('[data-square="a8"] .piece').textContent(),'♛');
+  await page.locator('#lesson').selectOption({label:'Πατ'});
+  await page.getByRole('button',{name:'Ματ',exact:true}).click();
+  assert.ok((await page.locator('#feedback').textContent()).includes('Δεν είναι'));
+  await page.getByRole('button',{name:'Πατ — ισοπαλία',exact:true}).click();
+  assert.ok((await page.locator('#feedback').textContent()).includes('Σωστά'));
+  await page.locator('#lesson').selectOption({label:'Ιταλική παρτίδα'});
+  for(const [from,to] of [['e2','e4'],['e7','e5'],['g1','f3'],['b8','c6'],['f1','c4']]){await click(from);await click(to);}
+  assert.ok((await page.locator('#feedback').textContent()).includes('Ολοκλήρωσες'));
+  assert.ok((await page.locator('#line').textContent()).includes('3. Bc4'));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+  await page.getByRole('link',{name:'Παρτίδα',exact:true}).click();
+  assert.equal(await page.locator('.square').count(),64);
   assert.deepEqual(errors,[]);
+  console.log('PASS: Academy navigation, 22 lessons, coordinates, hints, assistance, wrong goals, progress, special moves, quiz, Italian line, mobile layout');
+
   console.log('PASS: Chromium, real Stockfish WASM response, assistance off, undo and stale search cancellation');
 }finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
