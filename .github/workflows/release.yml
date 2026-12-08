@@ -1,0 +1,115 @@
+name: Publish tested SKAKION release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: skakion-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          v=$(cat VERSION)
+          [[ "$v" == "1.0.0-rc.1" || "$v" == "1.0.0" ]]
+          for f in index.html academy.html puzzles.html progress.html sw.js README.md; do
+            grep -Fq "v$v" "$f"
+          done
+          grep -Fxq "version: $v" CITATION.cff
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - run: node test.cjs
+      - run: node test-stockfish.cjs
+      - run: node test-academy.cjs
+      - run: node test-puzzles.cjs
+      - run: node test-progress.cjs
+      - run: node test-i18n.cjs
+      - run: bash scripts/build-pages.sh
+      - run: npm install --no-save --no-package-lock playwright@1.51.1 axe-core@4.10.3 chess.js@1.4.0
+      - run: node test-reference.cjs
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node test-browser.cjs
+      - run: node test-accessibility.cjs
+      - name: Package verified build
+        run: |
+          mkdir -p packages
+          v=$(cat VERSION)
+          cp README.md CHANGELOG.md CITATION.cff QUALITY_ASSURANCE.md dist/
+          (cd dist && zip -q -r "../packages/SKAKION-v$v-web.zip" .)
+          (cd packages && sha256sum *.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-package
+          path: packages/
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.version.outputs.version == '1.0.0'
+        with:
+          path: dist
+  release:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-package
+          path: packages
+      - name: Publish exact tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          flags=(--title "SKAKION $tag" --target "$GITHUB_SHA")
+          if [[ "$VERSION" == *-rc.* ]]; then
+            flags+=(--prerelease --latest=false)
+          else
+            flags+=(--latest)
+          fi
+          gh release create "$tag" packages/* "${flags[@]}" --notes-file CHANGELOG.md
+          gh release view "$tag" --json tagName,isPrerelease,url,assets
+  deploy:
+    if: needs.verify.outputs.version == '1.0.0'
+    needs: [verify, release]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify published web assets
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for f in index.html academy.html puzzles.html progress.html sw.js manifest.webmanifest engine/stockfish-19-lite-single.wasm; do
+            curl --fail --location --retry 5 --retry-delay 4 "${URL%/}/$f" -o "/tmp/$(basename "$f")"
+          done
+          grep -Fq "v1.0.0" /tmp/index.html
+          grep -Fq "skakion-v1.0.0-" /tmp/sw.js
+          test "$(wc -c </tmp/stockfish-19-lite-single.wasm)" -eq 1845971
