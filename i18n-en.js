@@ -330,5 +330,19 @@ const UI_TRANSLATIONS={
   "Η τοπική αποθήκευση δεν είναι διαθέσιμη.": "Local storage is unavailable.",
   "Ματ": "Checkmate",
   "Ισοπαλία": "Draw",
-  "πατ": "stalemate"
+  "πατ": "stalemate",
+  "Πληκτρολόγιο: βέλη για μετακίνηση, Enter ή Space για επιλογή, Home/End για αρχή/τέλος γραμμής, Tab για έξοδο.": "Keyboard: arrow keys to navigate, Enter or Space to select, Home/End for the start/end of a rank, Tab to leave.",
+  "Μετάβαση στο κύριο περιεχόμενο": "Skip to main content",
+  "Εγκατάσταση εφαρμογής": "Install app",
+  "Εφαρμογή ενημέρωσης": "Apply update",
+  "Οδηγίες εγκατάστασης": "Installation instructions",
+  "Από το μενού του browser επίλεξε εγκατάσταση εφαρμογής ή προσθήκη στην αρχική οθόνη, εφόσον υποστηρίζεται.": "In your browser menu choose Install app or Add to Home Screen, where supported.",
+  "Η εφαρμογή εγκαταστάθηκε.": "App installed.",
+  "Η λειτουργία εκτός σύνδεσης απαιτεί συμβατό browser και HTTPS.": "Offline use requires a compatible browser and HTTPS.",
+  "Υπάρχει νέα έκδοση.": "A new version is available.",
+  "Έτοιμο και για χρήση εκτός σύνδεσης.": "Ready for offline use.",
+  "Λειτουργία εκτός σύνδεσης.": "Offline mode.",
+  "Προετοιμασία χρήσης εκτός σύνδεσης…": "Preparing offline use…",
+  "Η ενημέρωση ανανεώνει τη σελίδα. Η αποθηκευμένη παρτίδα και πρόοδος διατηρούνται. Συνέχεια;": "Updating reloads the page. Saved games and progress are retained. Continue?",
+  "Η προετοιμασία εκτός σύνδεσης απέτυχε.": "Offline preparation failed."
 };
