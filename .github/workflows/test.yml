@@ -1,4 +1,4 @@
-name: Chess rules tests
+name: Chess rules and Stockfish tests
 on: [push, pull_request]
 permissions:
   contents: read
@@ -11,3 +11,8 @@ jobs:
         with:
           node-version: '22'
       - run: node test.cjs
+      - run: node test-stockfish.cjs
+      - run: bash scripts/build-pages.sh
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node test-browser.cjs
