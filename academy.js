@@ -2,17 +2,18 @@
 const $=id=>document.getElementById(id);
 const glyph={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟︎',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎','.':''};
 const names={p:'Πιόνι',n:'Ίππος',b:'Αξιωματικός',r:'Πύργος',q:'Βασίλισσα',k:'Βασιλιάς'};
-const squares=new Map(),completed=new Set();
+const squares=new Map(),completed=new Set(Object.entries(readProgress().lessons).filter(([,r])=>r.solves>0).map(([id])=>id));
+let assisted=false;
 let lessonNo=0,lesson=LESSONS[0],s,step=0,selected=-1,done=false,marks=[],pending=null,played=[];
-function init(){
+function init(){$('assistance').checked=readProgress().settings.academyHelp;storageNotice();
   GROUPS.forEach((g,i)=>{const optgroup=document.createElement('optgroup');optgroup.label=(i+1)+'. '+g;LESSONS.forEach((l,n)=>{if(l.group!==i+1)return;const opt=document.createElement('option');opt.value=String(n);opt.textContent=l.title;optgroup.append(opt);});$('lesson').append(optgroup);});
   for(let j=0;j<64;j++){const i=(j>>3)*16+(j&7),b=document.createElement('button');b.type='button';b.dataset.square=sq(i);b.addEventListener('click',()=>choose(i));b.addEventListener('keydown',e=>{const d={ArrowUp:-16,ArrowDown:16,ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();if(on(i+d))squares.get(i+d).focus();}});const p=document.createElement('span');p.className='piece';p.setAttribute('aria-hidden','true');b.append(p);if((i&7)===0){const r=document.createElement('span');r.className='coord rank';r.textContent=8-(i>>4);r.setAttribute('aria-hidden','true');b.append(r);}if((i>>4)===7){const f=document.createElement('span');f.className='coord file';f.textContent=sq(i)[0];f.setAttribute('aria-hidden','true');b.append(f);}$('board').append(b);squares.set(i,b);}
-  $('progress').max=LESSONS.length;$('lesson').onchange=()=>load(Number($('lesson').value));$('restart').onclick=()=>load(lessonNo);$('hint').onclick=hint;$('next').onclick=()=>{if(done&&lessonNo<LESSONS.length-1)load(lessonNo+1);};$('assistance').onchange=()=>{marks=[];render();};$('cancelPromotion').onclick=()=>$('promotion').close();$('promotion').addEventListener('close',()=>{pending=null;});load(0);
+  $('progress').max=LESSONS.length;$('lesson').onchange=()=>load(Number($('lesson').value));$('restart').onclick=()=>load(lessonNo);$('hint').onclick=hint;$('next').onclick=()=>{if(done&&lessonNo<LESSONS.length-1)load(lessonNo+1);};$('assistance').onchange=()=>{if($('assistance').checked)assisted=true;updateProgress(d=>d.settings.academyHelp=$('assistance').checked);marks=[];render();storageNotice();};$('cancelPromotion').onclick=()=>$('promotion').close();$('promotion').addEventListener('close',()=>{pending=null;});load(0);
 }
-function feedback(msg,kind=''){$('feedback').textContent=msg;$('feedback').className='feedback '+kind;}
+function feedback(msg,kind=''){if(kind==='retry'){track('lessons',lesson.id,'errors');storageNotice();}$('feedback').textContent=msg;$('feedback').className='feedback '+kind;}
 function load(n){
   if(!Number.isInteger(n)||n<0||n>=LESSONS.length)return;
-  if($('promotion').open)$('promotion').close();pending=null;lessonNo=n;lesson=LESSONS[n];s=parseFen(lesson.fen==='start'?START:lesson.fen);step=0;selected=-1;done=false;marks=[];played=[];
+  if($('promotion').open)$('promotion').close();pending=null;lessonNo=n;lesson=LESSONS[n];s=parseFen(lesson.fen==='start'?START:lesson.fen);step=0;selected=-1;done=false;marks=[];played=[];assisted=$('assistance').checked;track('lessons',lesson.id,'attempts');storageNotice();
   $('lesson').value=String(n);$('topic').textContent='Ενότητα '+lesson.group+' · '+GROUPS[lesson.group-1];$('title').textContent=lesson.title;$('theory').textContent=lesson.theory;
   const q=$('quiz');q.replaceChildren();q.hidden=!lesson.quiz;
   if(lesson.quiz){lesson.quiz.options.forEach((option,i)=>{const b=document.createElement('button');b.type='button';b.className='control';b.textContent=option;b.onclick=()=>{if(done)return;if(i===lesson.quiz.answer){finish('Σωστά! '+lesson.theory);}else{feedback('Δεν είναι το σωστό αποτέλεσμα. Εξέτασε αν ο βασιλιάς βρίσκεται σε σαχ και αν υπάρχουν νόμιμες κινήσεις.','retry');}};q.append(b);});}
@@ -28,10 +29,10 @@ function render(){
   $('progress').value=completed.size;$('progressText').textContent=completed.size+' / '+LESSONS.length+' μαθήματα';
   for(const b of $('quiz').querySelectorAll('button'))b.disabled=done;
 }
-function finish(msg){done=true;selected=-1;marks=[];completed.add(lesson.id);feedback(msg,'success');render();}
+function finish(msg){done=true;selected=-1;marks=[];completed.add(lesson.id);track('lessons',lesson.id,'solves',!assisted);storageNotice();feedback(msg,'success');render();}
 function advance(msg){step++;if(step===(lesson.squares||lesson.line).length)finish(msg+' Ολοκλήρωσες το μάθημα.');else{feedback(msg,'success');render();}}
 function hint(){
-  if(done)return;
+  if(done)return;assisted=true;track('lessons',lesson.id,'hints');storageNotice();
   if(lesson.quiz){feedback('Θυμήσου: το πατ απαιτεί απουσία σαχ και νόμιμων κινήσεων. Σε ανεπαρκές υλικό δεν μπορεί να επιτευχθεί ματ.');return;}
   if(lesson.squares){marks=[index(lesson.squares[step][0])];feedback('Το ζητούμενο τετράγωνο επισημάνθηκε.');render();return;}
   const k=lesson.line[step][0];marks=[index(k.slice(0,2)),index(k.slice(2,4))];feedback('Επίλεξε '+k.slice(0,2)+' και μετά '+k.slice(2,4)+(k.length===5?' · '+names[k[4]]:'')+'.');render();
