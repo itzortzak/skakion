@@ -120,6 +120,49 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   assert.deepEqual(errors,[]);
   console.log('PASS: persistent game, PGN download, dashboard, backup export/import, malformed backup, reset and review filter');
+  // Theme changes must not modify the current game.
+  const originalGame=await page.evaluate(()=>JSON.stringify(readProgress().game));
+  const colors=[];
+  for(const theme of ['modern','classic','marble','dark']){
+    await page.selectOption('#ui-theme',theme);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+    colors.push(await page.locator('[data-square="a8"]').evaluate(e=>getComputedStyle(e).backgroundColor));
+    assert.equal(await page.evaluate(()=>JSON.stringify(readProgress().game)),originalGame);
+  }
+  assert.equal(new Set(colors).size,4);
+  await page.reload();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  page.once('dialog',d=>d.accept());await page.selectOption('#ui-language','en');
+  await page.waitForFunction(()=>document.documentElement.lang==='en');
+  await page.waitForFunction(()=>document.querySelector('nav a').textContent==='Play');
+  assert.equal(await page.evaluate(()=>JSON.stringify(readProgress().game)),originalGame);
+  const checkEnglish=async()=>{
+    const text=await page.evaluate(()=>document.body.innerText.replace(/Ελληνικά/g,''));
+    assert.ok(!/[\u0370-\u03ff]/.test(text),'Untranslated Greek: '+text.match(/[^\n]*[\u0370-\u03ff][^\n]*/g));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+  };
+  await checkEnglish();
+  await page.getByRole('link',{name:'Chess Academy',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#title').textContent==='Coordinates');
+  await checkEnglish();
+  await click('d3');await page.waitForFunction(()=>document.querySelector('#feedback').textContent.includes('Try again'));
+  await page.selectOption('#lesson',{label:'Kingside castling'});await click('e1');await click('g1');
+  await page.waitForFunction(()=>document.querySelector('#feedback').textContent.includes('completed'));
+  await checkEnglish();
+  await page.getByRole('link',{name:'Puzzles',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#task').textContent.startsWith('Move'));
+  await checkEnglish();
+  const solution=await page.evaluate(()=>currentSolutions()[0]);await click(solution.slice(0,2));await click(solution.slice(2,4));
+  await page.waitForFunction(()=>document.querySelector('#feedback').textContent.includes('Puzzle solved'));
+  await checkEnglish();
+  await page.getByRole('link',{name:'My progress',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#summary').textContent.includes('Lessons'));
+  await checkEnglish();
+  page.once('dialog',d=>d.accept());await page.selectOption('#ui-language','el');
+  await page.waitForFunction(()=>document.documentElement.lang==='el');
+  await page.waitForFunction(()=>document.querySelector('nav a').textContent==='Παρτίδα');
+  assert.ok((await page.locator('#summary').textContent()).includes('Μαθήματα'));
+  assert.deepEqual(errors,[]);
+  console.log('PASS: four distinct board themes, language persistence, English content and interactions on four pages, game unchanged, Greek restored');
   console.log('PASS: Chromium, real Stockfish WASM response, assistance off, undo and stale search cancellation');
 }finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
