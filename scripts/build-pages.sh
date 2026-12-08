@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p dist/engine
-cp puzzles.html puzzle-core.js puzzles-data.js puzzles.js index.html academy.html academy.js lessons.js chess-rules.js stockfish-client.js THIRD_PARTY.md .nojekyll dist/
+cp progress.html progress.js progress-store.js puzzles.html puzzle-core.js puzzles-data.js puzzles.js index.html academy.html academy.js lessons.js chess-rules.js stockfish-client.js THIRD_PARTY.md .nojekyll dist/
 base=https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1
 for asset in stockfish-19-lite-single.js stockfish-19-lite-single.wasm; do
   curl --fail --location --retry 3 "$base/$asset" -o "dist/engine/$asset"
