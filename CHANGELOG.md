@@ -1,5 +1,8 @@
 # Changelog / Ιστορικό εκδόσεων
 
+## v1.0.0
+First stable distribution of the bilingual educational chess web application. Release is conditional on the complete automated test suite and a published release candidate. Web package includes the application, Stockfish.js engine and upstream source archive, installation assets and documentation. No change to the tested curriculum or chess rules from the release candidate.
+
 ## v1.0.0-rc.1
 First release candidate. Same tested educational content and chess rules as v0.8.0; release packaging and citation metadata.
 
