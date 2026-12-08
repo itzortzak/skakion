@@ -37,7 +37,7 @@ function validateProgress(raw){
 }
 function readProgress(){
  if(!storageAvailable)return volatileProgress||emptyProgress();
- try{const raw=localStorage.getItem(STORE_KEY);if(!raw)return emptyProgress();return validateProgress(JSON.parse(raw));}
+ try{const raw=localStorage.getItem(STORE_KEY);if(!raw)return emptyProgress();if(volatileProgress&&raw===JSON.stringify(volatileProgress))return JSON.parse(raw);return validateProgress(JSON.parse(raw));}
  catch(e){storageAvailable=false;return volatileProgress||emptyProgress();}
 }
 function writeProgress(data){
@@ -50,7 +50,7 @@ function track(type,id,field,independent=false){
  if(!recordID(id,type)||!['attempts','solves','errors','hints'].includes(field))return false;
  return updateProgress(d=>{const r=d[type][id]||(d[type][id]={attempts:0,solves:0,errors:0,hints:0,independent:0});r[field]=Math.min(1000000,r[field]+1);if(field==='solves'){r.attempts=Math.max(r.attempts,r.solves);if(independent)r.independent=Math.min(r.solves,r.independent+1);}});
 }
-function saveGame(g){return updateProgress(d=>{d.game=g;const result=gameResult(replayGame(g.moves).h,g.claim);d.archive=d.archive.filter(a=>a.id!==g.id);if(result!=='*')d.archive.unshift(g);d.archive=d.archive.slice(0,MAX_ARCHIVE);});}
+function saveGame(g,h){return updateProgress(d=>{d.game=g;const result=gameResult(h||replayGame(g.moves).h,g.claim);d.archive=d.archive.filter(a=>a.id!==g.id);if(result!=='*')d.archive.unshift(g);d.archive=d.archive.slice(0,MAX_ARCHIVE);});}
 function pgn(g){
  const {h,sanMoves}=replayGame(g.moves),result=gameResult(h,g.claim),lines=['[Event "SKAKION"]','[Site "Local"]','[Date "'+g.date.replaceAll('-','.')+'"]','[Round "-"]','[White "Player"]','[Black "'+(g.opponent==='cpu'?'Computer':'Player 2')+'"]','[Result "'+result+'"]'];
  const tokens=[];sanMoves.forEach((m,i)=>{if(i%2===0)tokens.push((i/2+1)+'.');tokens.push(m);});tokens.push(result);
