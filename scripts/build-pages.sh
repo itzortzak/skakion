@@ -2,7 +2,8 @@
 set -euo pipefail
 rm -rf dist
 mkdir -p dist/engine
-cp sw.js pwa.js accessibility.js manifest.webmanifest theme.css logo.svg icon.svg appearance.js i18n-en.js i18n-lessons.js progress.html progress.js progress-store.js puzzles.html puzzle-core.js puzzles-data.js puzzles.js index.html academy.html academy.js lessons.js chess-rules.js stockfish-client.js THIRD_PARTY.md .nojekyll dist/
+cp sw.js pwa.js accessibility.js manifest.webmanifest theme.css logo.svg icon.svg appearance.js i18n-en.js i18n-lessons.js progress.html progress.js progress-store.js puzzles.html puzzle-core.js puzzles-data.js puzzles.js index.html academy.html academy.js lessons.js chess-rules.js stockfish-client.js THIRD_PARTY.md README.md CHANGELOG.md CITATION.cff QUALITY_ASSURANCE.md VERSION .nojekyll dist/
+cp -r docs dist/docs
 base=https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1
 for asset in stockfish-19-lite-single.js stockfish-19-lite-single.wasm; do
   curl --fail --location --retry 3 "$base/$asset" -o "dist/engine/$asset"
