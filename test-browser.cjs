@@ -163,6 +163,19 @@ try{
   assert.ok((await page.locator('#summary').textContent()).includes('Μαθήματα'));
   assert.deepEqual(errors,[]);
   console.log('PASS: four distinct board themes, language persistence, English content and interactions on four pages, game unchanged, Greek restored');
+  await page.getByRole('link',{name:'Παρτίδα',exact:true}).click();
+  page.once('dialog',d=>d.accept());await page.locator('#new').click();
+  await page.selectOption('#opponent','local');await page.selectOption('#mode','advanced');
+  for(const k of ['g1f3','g8f6','f3g1','f6g8','g1f3','g8f6','f3g1']){await click(k.slice(0,2));await click(k.slice(2,4));}
+  await page.locator('#claimIntended').click();await page.locator('#drawMove').fill('f6e4');await page.locator('#drawConfirm').click();
+  assert.ok((await page.locator('#drawError').textContent()).includes('δεν θεμελιώνει'));
+  await page.locator('#drawMove').fill('f6g8');await page.locator('#drawConfirm').click();
+  assert.ok((await page.locator('#status').textContent()).includes('προαναγγελθείσα'));
+  assert.equal(await page.evaluate(()=>readProgress().game.moves.length),7);
+  await page.reload();assert.ok((await page.locator('#status').textContent()).includes('f6g8'));
+  assert.equal(await page.evaluate(()=>gameResult(h,claimed)),'1/2-1/2');
+  assert.deepEqual(errors,[]);
+  console.log('PASS: announced draw, invalid claim, unchanged position and persistent result');
   console.log('PASS: Chromium, real Stockfish WASM response, assistance off, undo and stale search cancellation');
 }finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
