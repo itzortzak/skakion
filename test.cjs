@@ -1,5 +1,5 @@
 const fs=require('node:fs');const vm=require('node:vm');const assert=require('node:assert/strict');
-const html=fs.readFileSync(__dirname+'/index.html','utf8');const engine=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];const ctx=vm.createContext({assert,console});vm.runInContext(engine+`
+const html=fs.readFileSync(__dirname+'/index.html','utf8');const engine=fs.readFileSync(__dirname+'/chess-rules.js','utf8');const ctx=vm.createContext({assert,console});vm.runInContext(engine+`
 function perft(s,d){if(!d)return 1;return legal(s).reduce((n,m)=>n+perft(apply(s,m),d-1),0);}
 function find(s,k){const m=legal(s).find(x=>key(x)===k);assert.ok(m,k);return m;}
 function sequence(keys,s=parseFen(START)){const h=[s];for(const k of keys){s=apply(s,find(s,k));h.push(s);}return h;}
