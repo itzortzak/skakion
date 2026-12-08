@@ -136,7 +136,12 @@ try{
   await page.waitForFunction(()=>document.querySelector('nav a').textContent==='Play');
   assert.equal(await page.evaluate(()=>JSON.stringify(readProgress().game)),originalGame);
   const checkEnglish=async()=>{
-    const text=await page.evaluate(()=>document.body.innerText.replace(/Ελληνικά/g,''));
+    const citation=page.locator('footer .software-citation');
+    assert.equal(await citation.count(),1);
+    assert.ok((await citation.textContent()).includes('Tzortzakakis, I. K., & Ioannidis, N. (2026)'));
+    assert.equal(await citation.locator('a').getAttribute('href'),'https://github.com/itzortzak/skakion');
+    assert.ok(await citation.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=12));
+    const text=await page.evaluate(()=>document.body.innerText.replace(document.querySelector('.software-citation').innerText,'').replace(/Ελληνικά/g,''));
     assert.ok(!/[\u0370-\u03ff]/.test(text),'Untranslated Greek: '+text.match(/[^\n]*[\u0370-\u03ff][^\n]*/g));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   };
