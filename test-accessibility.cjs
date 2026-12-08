@@ -34,10 +34,10 @@ try{
  await page.getByRole('link',{name:'Ακαδημία Σκακιού',exact:true}).click();
  await page.selectOption('#lesson',{label:'Προαγωγή'});await page.locator('[data-square="a7"]').click();await page.locator('[data-square="a8"]').click();
  assert.equal(await page.locator('#promotion').getAttribute('aria-labelledby'),'promotionTitle');
- await page.keyboard.press('Escape');assert.equal(await page.locator('#promotion').evaluate(e=>e.open),false);
+ await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#promotion').open&&pending===null);assert.equal(await page.locator('#promotion').evaluate(e=>e.open),false);
  await page.locator('[data-square="a8"]').click();await page.getByRole('button',{name:'Βασίλισσα',exact:true}).click();assert.ok((await page.locator('#feedback').textContent()).includes('Ολοκλήρωσες'));
- await page.getByRole('link',{name:'Γρίφοι',exact:true}).click();assert.equal(await page.locator('#puzzle option').count(),300);
- await page.getByRole('link',{name:'Η πρόοδός μου',exact:true}).click();assert.ok((await page.locator('#summary').textContent()).includes('1 / 22'));
+ await page.getByRole('link',{name:'Γρίφοι',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('#puzzle option').length===300);assert.equal(await page.locator('#puzzle option').count(),300);
+ await page.getByRole('link',{name:'Η πρόοδός μου',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#summary')?.textContent.includes('1 / 22'));assert.ok((await page.locator('#summary').textContent()).includes('1 / 22'));
  assert.deepEqual(errors,[]);
  console.log('PASS '+name+': keyboard, dialog, 4 themes, 5 viewport sizes, pages and saved progress');
  if(name==='chromium'){
