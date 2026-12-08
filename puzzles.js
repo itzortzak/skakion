@@ -5,7 +5,7 @@ const names={p:'Πιόνι',n:'Ίππος',b:'Αξιωματικός',r:'Πύρ�
 const squares=new Map(),solved=new Set(Object.entries(readProgress().puzzles).filter(([,r])=>r.solves>0).map(([id])=>id));
 let assisted=false;
 let pool=[],puzzle=null,s=null,tree=null,selected=-1,marks=[],pending=null,done=false,errors=Object.values(readProgress().puzzles).reduce((n,r)=>n+r.errors,0),hints=Object.values(readProgress().puzzles).reduce((n,r)=>n+r.hints,0),played=[];
-function init(){$('assistance').checked=readProgress().settings.puzzleHelp;storageNotice();
+function init(){$('review').checked=new URLSearchParams(location.search).get('review')==='1';$('assistance').checked=readProgress().settings.puzzleHelp;storageNotice();
   const all=document.createElement('option');all.value='';all.textContent='Όλες';$('group').append(all);
   for(const [id,title] of PUZZLE_GROUPS){const o=document.createElement('option');o.value=id;o.textContent=title;$('group').append(o);}
   for(let j=0;j<64;j++){const i=(j>>3)*16+(j&7),b=document.createElement('button');b.type='button';b.dataset.square=sq(i);b.addEventListener('click',()=>choose(i));b.addEventListener('keydown',e=>{const d={ArrowUp:-16,ArrowDown:16,ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();if(on(i+d))squares.get(i+d).focus();}});const p=document.createElement('span');p.className='piece';p.setAttribute('aria-hidden','true');b.append(p);if((i&7)===0){const r=document.createElement('span');r.className='coord rank';r.textContent=8-(i>>4);r.setAttribute('aria-hidden','true');b.append(r);}if((i>>4)===7){const f=document.createElement('span');f.className='coord file';f.textContent=sq(i)[0];f.setAttribute('aria-hidden','true');b.append(f);}$('board').append(b);squares.set(i,b);}
