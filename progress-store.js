@@ -18,7 +18,9 @@ function replayGame(moves){
 function gameResult(h,claim=''){const s=h.at(-1),st=gameStatus(h);if(claim||st.done){if(!legal(s).length&&checked(s))return s.t===1?'0-1':'1-0';return '1/2-1/2';}return '*';}
 function validGame(g){
  if(!g||typeof g!=='object'||typeof g.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(g.id)||!['guided','advanced'].includes(g.mode)||!['local','cpu'].includes(g.opponent)||!Number.isInteger(g.difficulty)||g.difficulty<1||g.difficulty>5||typeof g.claim!=='string'||g.claim.length>80||typeof g.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(g.date))throw Error('Μη έγκυρες ρυθμίσεις παρτίδας.');
- const {h}=replayGame(g.moves);if(g.claim&&(!gameStatus(h).claim||gameStatus(h).done||g.claim!=='Ισοπαλία — '+gameStatus(h).claim+'.'))throw Error('Μη έγκυρη διεκδίκηση ισοπαλίας.');
+ const {h}=replayGame(g.moves);if(g.claim){const status=gameStatus(h),announced=/\(προαναγγελθείσα κίνηση: ([a-h][1-8][a-h][1-8][qrbn]?)\)\.$/.exec(g.claim);
+ const expected=announced?intendedDrawText(h,announced[1]):status.claim&&!status.done?'Ισοπαλία — '+status.claim+'.':'';
+ if(!expected||g.claim!==expected)throw Error('Μη έγκυρη διεκδίκηση ισοπαλίας.');}
  return {id:g.id,date:g.date,mode:g.mode,opponent:g.opponent,difficulty:g.difficulty,moves:g.moves.slice(),claim:g.claim};
 }
 function validateProgress(raw){
