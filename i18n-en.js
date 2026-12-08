@@ -324,5 +324,11 @@ const UI_TRANSLATIONS={
   "Μετακίνησε τον αξιωματικό στο a5 ώστε να αποκαλυφθεί σαχ από τον πύργο.": "Move the bishop on a5 to uncover a check from the rook.",
   "Μετακίνησε τον αξιωματικό στο b6 ώστε να αποκαλυφθεί σαχ από τον πύργο.": "Move the bishop on b6 to uncover a check from the rook.",
   "Μετακίνησε τον αξιωματικό στο c4 ώστε να αποκαλυφθεί σαχ από τον πύργο.": "Move the bishop on c4 to uncover a check from the rook.",
-  "Μετακίνησε τον αξιωματικό στο c7 ώστε να αποκαλυφθεί σαχ από τον πύργο.": "Move the bishop on c7 to uncover a check from the rook."
+  "Μετακίνησε τον αξιωματικό στο c7 ώστε να αποκαλυφθεί σαχ από τον πύργο.": "Move the bishop on c7 to uncover a check from the rook.",
+  "22 μαθήματα · 300 γρίφοι · Stockfish": "22 lessons · 300 puzzles · Stockfish",
+  "Εξάσκηση": "Practice",
+  "Η τοπική αποθήκευση δεν είναι διαθέσιμη.": "Local storage is unavailable.",
+  "Ματ": "Checkmate",
+  "Ισοπαλία": "Draw",
+  "πατ": "stalemate"
 };
