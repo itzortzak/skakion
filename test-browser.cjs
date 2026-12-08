@@ -66,6 +66,31 @@ try{
   assert.deepEqual(errors,[]);
   console.log('PASS: Academy navigation, 22 lessons, coordinates, hints, assistance, wrong goals, progress, special moves, quiz, Italian line, mobile layout');
 
+  await page.getByRole('link',{name:'Γρίφοι',exact:true}).click();
+  assert.ok(page.url().endsWith('/puzzles.html'));
+  assert.equal(await page.locator('.square').count(),64);
+  assert.equal(await page.locator('#puzzle option').count(),300);
+  await page.selectOption('#group','move');assert.equal(await page.locator('#puzzle option').count(),30);
+  const first=await page.evaluate(()=>({solution:currentSolutions()[0],wrong:legal(s).map(key).find(k=>!currentSolutions().includes(k)&&k.slice(0,2)===currentSolutions()[0].slice(0,2)&&k.length===4)}));
+  await click(first.solution.slice(0,2));assert.ok(await page.locator('.target,.capture').count()>0);
+  await page.locator('#assistance').uncheck();assert.equal(await page.locator('.target,.capture,.mark').count(),0);assert.ok(await page.locator('#hint').isDisabled());
+  if(first.wrong){await click(first.wrong.slice(2,4));assert.equal(await page.locator('#errors').textContent(),'1');assert.ok((await page.locator('#feedback').textContent()).includes('νόμιμη'));}
+  await click(first.solution.slice(2,4));assert.equal(await page.locator('#solved').textContent(),'1');
+  await page.locator('#restart').click();assert.equal(await page.locator('#solved').textContent(),'1');
+  await page.selectOption('#level','4');assert.equal(await page.locator('#puzzle option').count(),0);assert.ok(await page.locator('#random').isDisabled());
+  await page.selectOption('#group','mate3');assert.equal(await page.locator('#puzzle option').count(),30);
+  for(let turn=0;turn<3;turn++){
+    const k=await page.evaluate(()=>done?null:currentSolutions().at(-1));if(!k)break;
+    await click(k.slice(0,2));await click(k.slice(2,4));
+    if(k[4])await page.getByRole('button',{name:({q:'Βασίλισσα',r:'Πύργος',b:'Αξιωματικός',n:'Ίππος'})[k[4]],exact:true}).click();
+  }
+  assert.equal(await page.locator('#solved').textContent(),'2');assert.ok((await page.locator('#status').textContent()).includes('λύθηκε'));
+  assert.ok(await page.evaluate(()=>checked(s)&&legal(s).length===0));
+  await page.locator('#assistance').check();await page.locator('#random').click();await page.locator('#hint').click();assert.equal(await page.locator('#hints').textContent(),'1');assert.equal(await page.locator('.mark').count(),2);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+  await page.getByRole('link',{name:'Παρτίδα',exact:true}).click();
+  assert.equal(await page.locator('.square').count(),64);assert.deepEqual(errors,[]);
+  console.log('PASS: puzzle filters, empty results, assistance, alternative moves, forced mate in three, session counters, mobile layout');
   console.log('PASS: Chromium, real Stockfish WASM response, assistance off, undo and stale search cancellation');
 }finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
