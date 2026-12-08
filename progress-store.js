@@ -22,7 +22,7 @@ function validGame(g){
  return {id:g.id,date:g.date,mode:g.mode,opponent:g.opponent,difficulty:g.difficulty,moves:g.moves.slice(),claim:g.claim};
 }
 function validateProgress(raw){
- if(!raw||raw.version!==1||!Array.isArray(raw.archive)||raw.archive.length>MAX_ARCHIVE)throw Error('Άγνωστη έκδοση ή μη έγκυρο αντίγραφο.');
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1||!Array.isArray(raw.archive)||raw.archive.length>MAX_ARCHIVE)throw Error('Άγνωστη έκδοση ή μη έγκυρο αντίγραφο.');
  const result=emptyProgress();
  if(raw.game!==null)result.game=validGame(raw.game);
  const ids=new Set();
@@ -30,11 +30,11 @@ function validateProgress(raw){
  for(const type of ['lessons','puzzles']){
   if(!raw[type]||typeof raw[type]!=='object'||Array.isArray(raw[type])||Object.keys(raw[type]).length>500)throw Error('Μη έγκυρα στατιστικά.');
   for(const [id,r] of Object.entries(raw[type])){
-   if(!recordID(id,type)||!r||!['attempts','solves','errors','hints','independent'].every(k=>count(r[k]))||r.solves>r.attempts||r.independent>r.solves)throw Error('Μη έγκυρη εγγραφή προόδου.');
+   if(!recordID(id,type)||!r||typeof r!=='object'||Array.isArray(r)||!['attempts','solves','errors','hints','independent'].every(k=>count(r[k]))||r.solves>r.attempts||r.independent>r.solves)throw Error('Μη έγκυρη εγγραφή προόδου.');
    result[type][id]={attempts:r.attempts,solves:r.solves,errors:r.errors,hints:r.hints,independent:r.independent};
   }
  }
- if(!raw.settings||typeof raw.settings.academyHelp!=='boolean'||typeof raw.settings.puzzleHelp!=='boolean')throw Error('Μη έγκυρες ρυθμίσεις βοήθειας.');
+ if(!raw.settings||typeof raw.settings!=='object'||Array.isArray(raw.settings)||typeof raw.settings.academyHelp!=='boolean'||typeof raw.settings.puzzleHelp!=='boolean')throw Error('Μη έγκυρες ρυθμίσεις βοήθειας.');
  result.settings={academyHelp:raw.settings.academyHelp,puzzleHelp:raw.settings.puzzleHelp};return result;
 }
 function readProgress(){
@@ -49,7 +49,7 @@ function writeProgress(data){
 }
 function updateProgress(fn){const data=readProgress();fn(data);return writeProgress(data);}
 function track(type,id,field,independent=false){
- if(!recordID(id,type)||!['attempts','solves','errors','hints'].includes(field))return false;
+ if(!['lessons','puzzles'].includes(type)||!recordID(id,type)||!['attempts','solves','errors','hints'].includes(field))return false;
  return updateProgress(d=>{const r=d[type][id]||(d[type][id]={attempts:0,solves:0,errors:0,hints:0,independent:0});r[field]=Math.min(1000000,r[field]+1);if(field==='solves'){r.attempts=Math.max(r.attempts,r.solves);if(independent)r.independent=Math.min(r.solves,r.independent+1);}});
 }
 function saveGame(g,h){return updateProgress(d=>{d.game=g;const result=gameResult(h||replayGame(g.moves).h,g.claim);d.archive=d.archive.filter(a=>a.id!==g.id);if(result!=='*')d.archive.unshift(g);d.archive=d.archive.slice(0,MAX_ARCHIVE);});}
