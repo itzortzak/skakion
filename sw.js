@@ -1,6 +1,6 @@
 'use strict';
 // Replaced at build time with a digest of the complete distributable.
-const CACHE='skakion-v0.8.0-__BUILD_HASH__';
+const CACHE='skakion-v1.0.0-rc.1-__BUILD_HASH__';
 const CORE=['index.html','academy.html','puzzles.html','progress.html','theme.css','logo.svg','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','appearance.js','accessibility.js','pwa.js','i18n-en.js','i18n-lessons.js','chess-rules.js','progress-store.js','stockfish-client.js','academy.js','lessons.js','puzzles.js','puzzles-data.js','puzzle-core.js','progress.js','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm','THIRD_PARTY.md','engine/Copying.txt','engine/stockfish.js-v19.0.1-source.tar.gz'];
 const base=new URL(self.registration.scope);
 const allowed=new Set(CORE.map(p=>new URL(p,base).href));
