@@ -1,11 +1,13 @@
 'use strict';
 // Versioned local-only data. Never trust a backup as executable content.
 const STORE_KEY='skakion.progress.v1';
-const MAX_MOVES=600, MAX_ARCHIVE=100;
+const MAX_MOVES=2048, MAX_ARCHIVE=100;
+const LESSON_IDS=new Set(["board","pawn","knight","bishop","rook","queen","king","capture","block","castle","castle-long","ep","promotion","check","mate","stalemate","material","fork","pin","center","italian","fools"]);
+const PUZZLE_LIMITS={move:30,capture:30,check:30,mate1:50,mate2:50,mate3:30,fork:30,pin:30,special:20};
 let volatileProgress=null, storageAvailable=true;
 function emptyProgress(){return {version:1,game:null,archive:[],lessons:{},puzzles:{},settings:{academyHelp:true,puzzleHelp:true}};}
 const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000;
-const recordID=(id,type)=>type==='lessons'?/^[a-z][a-z-]{0,40}$/.test(id):/^(move|capture|check|mate1|mate2|mate3|fork|pin|special)-\d{3}$/.test(id);
+const recordID=(id,type)=>{if(type==='lessons')return LESSON_IDS.has(id);const m=/^(move|capture|check|mate1|mate2|mate3|fork|pin|special)-(\d{3})$/.exec(id);return !!m&&Number(m[2])>=1&&Number(m[2])<=PUZZLE_LIMITS[m[1]];};
 function replayGame(moves){
  if(!Array.isArray(moves)||moves.length>MAX_MOVES)throw Error('Μη έγκυρο ιστορικό κινήσεων.');
  const h=[parseFen(START)],sanMoves=[];
@@ -37,7 +39,7 @@ function validateProgress(raw){
 }
 function readProgress(){
  if(!storageAvailable)return volatileProgress||emptyProgress();
- try{const raw=localStorage.getItem(STORE_KEY);if(!raw)return emptyProgress();if(volatileProgress&&raw===JSON.stringify(volatileProgress))return JSON.parse(raw);return validateProgress(JSON.parse(raw));}
+ try{const raw=localStorage.getItem(STORE_KEY);if(!raw)return emptyProgress();if(volatileProgress&&raw===JSON.stringify(volatileProgress))return JSON.parse(raw);const data=validateProgress(JSON.parse(raw));volatileProgress=data;return JSON.parse(JSON.stringify(data));}
  catch(e){storageAvailable=false;return volatileProgress||emptyProgress();}
 }
 function writeProgress(data){
