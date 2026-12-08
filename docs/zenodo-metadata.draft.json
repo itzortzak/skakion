@@ -5,6 +5,9 @@
   "creators": [
     {
       "name": "Tzortzakakis, Ioannis K."
+    },
+    {
+      "name": "Ioannidis, N."
     }
   ],
   "description": "<p>SKAKION (ΣΚΑΚΙΟΝ) is a Greek–English educational chess web application for beginners, school learners and experienced players. It provides guided and unassisted play, local two-player games, five Stockfish opponent settings, 22 interactive lessons and 300 composed chess puzzles in nine categories. It includes local progress tracking, PGN export, JSON backups, four visual themes, keyboard navigation and offline Progressive Web App functionality.</p><p>The custom rules engine was compared with chess.js 1.4.0 across 6,750 positions and 207,999 legal-move comparisons; 2,147 supplied forced-mate tree nodes were independently checked. Automated browser tests covered Chromium, Firefox and WebKit, including offline Stockfish and 32 axe page-language-theme combinations. These are technical validation results, not evidence of classroom effectiveness or complete WCAG conformance.</p>",
