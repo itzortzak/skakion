@@ -59,6 +59,15 @@ python3 -m http.server 8000 --directory dist
 - `node test-stockfish.cjs` — προσομοίωση UCI, πέντε επίπεδα, ακύρωση, όρια χρόνου, μη έγκυρη απόκριση.
 - Μετά το build: `npm install --no-save --no-package-lock playwright@1.51.1 axe-core@4.10.3 chess.js@1.4.0`, `npx playwright install --with-deps chromium firefox webkit`, `node test-browser.cjs` — πραγματική απόκριση WASM σε Chromium, βοήθεια και ακύρωση αναζήτησης.
 
+## Εγχειρίδια και επιστημονική τεκμηρίωση
+- [Εγχειρίδιο χρήσης](docs/USER_GUIDE.el.md)
+- [Οδηγός εκπαιδευτικού και βιβλιογραφία APA 7](docs/TEACHER_GUIDE.el.md)
+- [Τεχνική έκθεση και αναπαραγωγιμότητα](docs/TECHNICAL_REPORT.md)
+- [Προετοιμασία κατάθεσης Zenodo](docs/ZENODO_DEPOSIT.md)
+- [Προσχέδιο μεταδεδομένων Zenodo](docs/zenodo-metadata.draft.json)
+
+Το ελεγμένο πακέτο v1.0.0 είναι διαθέσιμο στα [Artifacts του CI](https://github.com/itzortzak/skakion/actions/runs/48093260668). Το επίσημο Release και η δημόσια δημοσίευση εκκρεμούν λόγω δικαιωμάτων. Δεν έχει αποδοθεί DOI. Τα νέα εγχειρίδια προστέθηκαν μετά το ελεγμένο πακέτο και δεν μεταβάλλουν τον κώδικα της εφαρμογής.
+
 ## Έκθεση ποιοτικού ελέγχου
 Βλ. [QUALITY_ASSURANCE.md](QUALITY_ASSURANCE.md) για το εύρος των ελέγχων, τα ευρήματα και τις εκκρεμότητες πριν από επίσημη έκδοση.
 
