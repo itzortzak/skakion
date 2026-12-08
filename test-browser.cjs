@@ -138,7 +138,7 @@ try{
   const checkEnglish=async()=>{
     const citation=page.locator('footer .software-citation');
     assert.equal(await citation.count(),1);
-    assert.ok((await citation.textContent()).includes('Tzortzakakis, I. K., & Ioannidis, N. (2026)'));
+    assert.ok((await citation.textContent()).includes('Ioannidis, N., & Tzortzakakis, I. K. (2026)'));
     assert.equal(await citation.locator('a').getAttribute('href'),'https://github.com/itzortzak/skakion');
     assert.ok(await citation.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=12));
     const text=await page.evaluate(()=>document.body.innerText.replace(document.querySelector('.software-citation').innerText,'').replace(/Ελληνικά/g,''));
