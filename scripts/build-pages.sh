@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p dist/engine
+cp index.html stockfish-client.js THIRD_PARTY.md .nojekyll dist/
+base=https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1
+for asset in stockfish-19-lite-single.js stockfish-19-lite-single.wasm; do
+  curl --fail --location --retry 3 "$base/$asset" -o "dist/engine/$asset"
+done
+test "$(wc -c < dist/engine/stockfish-19-lite-single.js)" -eq 28230
+test "$(wc -c < dist/engine/stockfish-19-lite-single.wasm)" -eq 1845971
+curl --fail --location --retry 3 https://raw.githubusercontent.com/nmrugg/stockfish.js/v19.0.1/Copying.txt -o dist/engine/Copying.txt
+curl --fail --location --retry 3 https://github.com/nmrugg/stockfish.js/archive/refs/tags/v19.0.1.tar.gz -o dist/engine/stockfish.js-v19.0.1-source.tar.gz
+grep -q 'GNU GENERAL PUBLIC LICENSE' dist/engine/Copying.txt
+tar -tzf dist/engine/stockfish.js-v19.0.1-source.tar.gz >/dev/null
+echo 'Prepared dist/ with Stockfish 19.0.1 and upstream source.'
