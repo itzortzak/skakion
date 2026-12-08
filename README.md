@@ -59,6 +59,11 @@ python3 -m http.server 8000 --directory dist
 - `node test-stockfish.cjs` — προσομοίωση UCI, πέντε επίπεδα, ακύρωση, όρια χρόνου, μη έγκυρη απόκριση.
 - Μετά το build: `npm install --no-save --no-package-lock playwright@1.51.1 axe-core@4.10.3 chess.js@1.4.0`, `npx playwright install --with-deps chromium firefox webkit`, `node test-browser.cjs` — πραγματική απόκριση WASM σε Chromium, βοήθεια και ακύρωση αναζήτησης.
 
+## Βιβλιογραφική αναφορά / Citation
+Tzortzakakis, I. K., & Ioannidis, N. (2026). *SKAKION — ΣΚΑΚΙΟΝ: Educational Chess* (Version 1.0.0) [Computer software]. GitHub. https://github.com/itzortzak/skakion
+
+Η αναφορά εμφανίζεται στο υποσέλιδο όλων των σελίδων. Δεν έχει ακόμη αποδοθεί DOI.
+
 ## Εγχειρίδια και επιστημονική τεκμηρίωση
 - [Εγχειρίδιο χρήσης](docs/USER_GUIDE.el.md)
 - [Οδηγός εκπαιδευτικού και βιβλιογραφία APA 7](docs/TEACHER_GUIDE.el.md)
