@@ -41,3 +41,5 @@ dialog{max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto
 .pwa-bar button{min-height:44px}.pwa-bar a{color:white}
 @media(max-width:360px){main{padding:8px}.panel{padding:8px}.appearance{gap:6px}.brand-lockup h1{font-size:24px}}
 @media(forced-colors:active){.square{border:1px solid CanvasText}.square.selected,.square.mark{outline:3px solid Highlight;outline-offset:-4px}.square.target:after{background:Highlight;border:2px solid CanvasText}.square.capture:before{border-color:Highlight}.piece.white{color:CanvasText;text-shadow:none}.piece.black{color:CanvasText;text-shadow:none}.square:focus-visible{outline:3px dashed Highlight;box-shadow:none}}
+
+#drawMove{display:block;width:100%;max-width:16rem;font:inherit;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--control-border);border-radius:8px;padding:8px 12px}#drawMove[aria-invalid=true]{border:2px solid #b53a45}#drawError{min-height:1.5em}#drawDialog{width:min(440px,calc(100vw - 32px))}
