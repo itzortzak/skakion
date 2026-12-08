@@ -13,7 +13,7 @@ permissions:
   contents: read
 concurrency:
   group: skakion-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -82,6 +82,7 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo "Stale build; refusing to publish." >&2; exit 1; }
           tag="v$VERSION"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release already exists; refusing to overwrite." >&2
@@ -107,6 +108,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Require current main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo "Stale build; refusing to deploy." >&2; exit 1; }
       - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4
