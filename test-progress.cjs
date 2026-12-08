@@ -14,6 +14,10 @@ const before=JSON.stringify(readProgress());const backup=JSON.parse(before);asse
 assert.throws(()=>validateProgress({...backup,game:{...base,moves:['e2e5']}}));
 assert.throws(()=>validateProgress({...backup,puzzles:{'move-999':{attempts:1,solves:1,errors:0,hints:0,independent:1}}}));
 assert.throws(()=>validateProgress({...backup,lessons:{pawn:{attempts:0,solves:1,errors:0,hints:0,independent:0}}}));
+assert.throws(()=>validateProgress({...backup,settings:[]}));
+assert.throws(()=>validateProgress({...backup,lessons:{pawn:[1,2,3]}}));
+assert.equal(track('unknown','move-001','attempts'),false);
+assert.throws(()=>validateProgress({...backup,game:{...base,claim:'Ισοπαλία — τριπλή επανάληψη.'}}));
 assert.equal(JSON.stringify(readProgress()),before);console.log('PASS: local storage, progress records, legal replay, game archive, PGN, backup validation');
 `,{assert,console,localStorage});
 new vm.Script(fs.readFileSync('progress.js','utf8'));
