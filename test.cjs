@@ -17,6 +17,8 @@ const castleThroughCheck=parseFen('4kr2/8/8/8/8/8/8/R3K2R w KQ - 0 1');assert.ok
 assert.equal(gameStatus([parseFen('4k3/8/8/8/8/8/8/R3K3 w - - 100 51')]).claim,'κανόνας 50 κινήσεων');
 assert.ok(gameStatus([parseFen('4k3/8/8/8/8/8/8/R3K3 w - - 150 76')]).done);
 const mate75=parseFen('7k/6Q1/6K1/8/8/8/8/8 b - - 150 76');assert.ok(gameStatus([mate75]).text.startsWith('Ματ'));
+const almost=sequence(['g1f3','g8f6','f3g1','f6g8','g1f3','g8f6','f3g1']);assert.equal(intendedDrawReason(almost,'f6g8'),'τριπλή επανάληψη');assert.equal(intendedDrawReason(almost,'f6e4'),'');assert.equal(almost.length,8);
+const fifty= [parseFen('4k3/8/8/8/8/8/4P3/R3K3 w - - 99 50')];assert.equal(intendedDrawReason(fifty,'a1a2'),'κανόνας 50 κινήσεων');assert.equal(intendedDrawReason(fifty,'e2e4'),'');assert.equal(intendedDrawReason(fifty,'a1a8q'),'');
 const five=sequence(Array.from({length:4},()=>['g1f3','g8f6','f3g1','f6g8']).flat());assert.ok(gameStatus(five).text.includes('πενταπλή'));
 s=sequence(['e2e4']).at(-1);assert.ok(legal(s).some(m=>key(m)===key(computerMove(s))));console.log('PASS: perft initial and Kiwipete, castle, en passant, promotion, mate, stalemate, repetition, insufficient material, computer move');
 `,ctx);for(const match of html.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);console.log('PASS: JS syntax');
