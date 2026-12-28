@@ -44,7 +44,7 @@ try{
   assert.equal(await page.locator('#progress').getAttribute('value'),'2');
   await page.locator('#lesson').selectOption({label:'Μικρό ροκέ'});await click('e1');await click('g1');
   assert.equal(await page.locator('[data-square="f1"] .piece').textContent(),'♜');
-  await page.locator('#lesson').selectOption({label:'En passant'});await click('e5');await click('d6');
+  await page.locator('#lesson').selectOption({label:'Εν διελεύσει (en passant)'});await click('e5');await click('d6');
   assert.equal(await page.locator('[data-square="d5"] .piece').textContent(),'');
   await page.locator('#lesson').selectOption({label:'Προαγωγή'});await click('a7');await click('a8');
   await page.getByRole('button',{name:'Ίππος',exact:true}).click();
